@@ -28,6 +28,7 @@ classifiers = [
 ]
 dependencies = [
     "click",
+    "pygeometa",
     "pywcmp",
     "pywis-pubsub",
     "pywmdr @ git+https://github.com/wmo-im/pywmdr.git",

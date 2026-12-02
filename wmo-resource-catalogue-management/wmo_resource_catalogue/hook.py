@@ -25,9 +25,11 @@ from pywis_pubsub.hook import Hook
 import redis
 
 from wmo_resource_catalogue.env import (
-    CACHE_URL, CACHE_RETENTION_SECONDS)
-from wmo_resource_catalogue.wigos_gofc.registrar import Registrar as R1
-from wmo_resource_catalogue.wis2_gdc.registrar import Registrar as R2
+    CACHE_URL, CACHE_RETENTION_SECONDS, WIGOS_GOFC_CENTRE_ID,
+    WIS2_GDC_CENTRE_ID, WIGOS_GOFC_METADATA_ARCHIVE_SOURCE,
+    WIS2_GDC_METADATA_ARCHIVE_SOURCE)
+from wmo_resource_catalogue.wigos_gofc.registrar import WIGOSGOFCRegistrar as R1  # noqa
+from wmo_resource_catalogue.wis2_gdc.registrar import WIS2GDCRegistrar as R2
 
 LOGGER = logging.getLogger(__name__)
 
@@ -56,8 +58,16 @@ class MetadataHook(Hook):
         LOGGER.debug(f'Topic: {topic}')
         if '/wis2/' in topic:
             r = R2()
-        elif '/wigos/' in topic:
+            r.mode = 'wis2-gdc'
+            r.catalogue_centre_id = WIS2_GDC_CENTRE_ID
+            r.metadata_archive_source = WIS2_GDC_METADATA_ARCHIVE_SOURCE
+            r.wme_type_ets = 'wcmp2.ets'
+        elif '-wigos' in topic:
             r = R1()
+            r.mode = 'wigos-gofc'
+            r.catalogue_centre_id = WIGOS_GOFC_CENTRE_ID
+            r.metadata_archive_source = WIGOS_GOFC_METADATA_ARCHIVE_SOURCE
+            r.wme_type_ets = 'wmdr2.ets'
 
         is_deletion = list(filter(lambda d: d['rel'] == 'deletion',
                                   msg_dict['links']))

@@ -26,19 +26,18 @@ from typing import Union
 import uuid
 
 import click
-import requests
-
 from pywmdr.wmdr2.ets import WMDR2TestSuite
 from pywis_pubsub import cli_options
-from pywis_pubsub.mqtt import MQTTPubSubClient
+import requests
 
 from wmo_resource_catalogue.backend import BACKENDS
 from wmo_resource_catalogue.env import (BACKEND_TYPE, BACKEND_CONNECTION,
-                                        BROKER_URL,
+                                        EXPERIMENTAL,
                                         WIGOS_GOFC_METADATA_ARCHIVE_SOURCE,
                                         PUBLISH_REPORTS, REJECT_ON_FAILING_ETS,
                                         WIGOS_GOFC_CENTRE_ID)
 
+from wmo_resource_catalogue.registrar import BaseRegistrar
 from wmo_resource_catalogue.wme import generate_wme
 
 LOGGER = logging.getLogger(__name__)
@@ -50,7 +49,7 @@ BACKEND_DEFS = {
 }
 
 
-class Registrar:
+class WIGOSGOFCRegistrar(BaseRegistrar):
     def __init__(self):
         """
         Initializer
@@ -58,69 +57,8 @@ class Registrar:
         :returns: `wmo_resource_catalogue.wigos_gofc.registrar.Registrar`
         """
 
-        self.broker = None
-        self.record_url = None
-        self.source = None
-        self.metadata = None
+        BaseRegistrar.__init__(self)
         self.backend = BACKENDS[BACKEND_TYPE](BACKEND_DEFS)
-
-        if PUBLISH_REPORTS:
-            self.broker = MQTTPubSubClient(BROKER_URL)
-
-    def get_record(self, wnm: dict, topic: str) -> Union[dict, None]:
-        """
-        Helper function to fetch WMDR2 document from a WNM
-
-        :param wnm: `dict` of WNM
-        :param topic: `str` of topic
-
-        :returns: `dict` of WMDR2 or `None`
-        """
-
-        message = {}
-        message_failure_reason = None
-
-        centre_id = topic.split('/')[3]
-        if centre_id.endswith('global-observing-facility-catalogue'):
-            msg = 'WMDR2 record republished from another GOFC; not processing'
-            LOGGER.info(msg)
-            return None
-
-        try:
-            LOGGER.debug('Fetching canonical URL')
-            self.record_url = list(
-                filter(lambda d: d['rel'] in ['canonical', 'update'],
-                       wnm['links']))[0]['href']
-        except (IndexError, KeyError):
-            LOGGER.error('No canonical link found')
-            raise
-
-        LOGGER.debug(f'Fetching {self.record_url}')
-
-        try:
-            r = requests.get(self.record_url)
-            r.raise_for_status()
-            self.source = r.content
-            return r.json()
-        except requests.exceptions.HTTPError as err:
-            message_failure_reason = err
-            LOGGER.warning(err)
-        except json.decoder.JSONDecodeError as err:
-            message_failure_reason = err
-            LOGGER.warning(err)
-
-        LOGGER.debug(f'WMDR2 access failed: {message_failure_reason}')
-
-        message['description'] = str(message_failure_reason)
-
-        LOGGER.info('Publishing URL error report to broker')
-        wme = generate_wme(WIGOS_GOFC_CENTRE_ID, centre_id, 'item.download',
-                           'ERROR', 'WMDR2 access failure',
-                           message, [self._get_link()])
-        publish_report_topic = f'monitor/a/wigos/{centre_id}'
-        self.broker.pub(publish_report_topic, json.dumps(wme))
-
-        return None
 
     def register(self, metadata: Union[dict, str], topic: str = None) -> None:
         """
@@ -158,16 +96,13 @@ class Registrar:
         if topic is None:
             LOGGER.warning('No incoming topic defined')
         else:
-            LOGGER.info('Comparing centre-id of topic and metadata record')
-            incoming_topic_centre_id = topic.split('/')[3]
-
-            LOGGER.debug(f'Topic centre-id: {incoming_topic_centre_id}')
-            LOGGER.debug(f'Metadata centre-id {self.centre_id}')
-
-            if incoming_topic_centre_id != self.centre_id:
+            if (not self.validate_centre_id(topic, self.metadata['id']) and
+                    not EXPERIMENTAL):
+                LOGGER.debug('Topic and centre-id topics match')
+            else:
                 LOGGER.warning('Topic mismatch')
                 message = {
-                    'description': f'Topic mismatch ({incoming_topic_centre_id} != {self.centre_id})'  # noqa
+                    'description': 'Topic centre-id mismatch with record centre-id'  # noqa
                 }
 
                 wme = generate_wme(WIGOS_GOFC_CENTRE_ID, self.centre_id,
@@ -241,81 +176,8 @@ class Registrar:
         LOGGER.info('Publishing metadata to backend')
         self._publish()
 
-    def delete_record(self, topic: str, wnm: dict) -> None:
-        """
-        Delete a metadata document
-
-        :param topic: `str` of incoming topic (default is `None`)
-        :param wnm: `dict` of WNM
-
-        :returns: `None`
-        """
-
-        centre_id = topic.split('/')[3]
-        publish_report_topic = f'monitor/a/wigos/{centre_id}'
-        severity = 'INFO'
-
-        message = {}
-
-        metadata_id = wnm['properties'].get('metadata_id')
-
-        if metadata_id is None:
-            message['description'] = 'No metadata id specified'
-            severity = 'ERROR'
-        else:
-            message['metadata_id'] = metadata_id
-            try:
-                self.backend.delete_record(metadata_id)
-                message['description'] = f'metadata {metadata_id} deleted'
-            except Exception:
-                message['description'] = f'metadata {metadata_id} not found'
-                severity = 'ERROR'
-
-            source_filename = f"{metadata_id}.json"
-            source_filename = WIGOS_GOFC_METADATA_ARCHIVE_SOURCE / source_filename  # noqa
-            LOGGER.debug(f'Deleting source record {source_filename}')
-            source_filename.unlink(missing_ok=True)
-
-        LOGGER.info('Publishing metadata deletion report to broker')
-        wme = generate_wme(WIGOS_GOFC_CENTRE_ID, centre_id, 'item.download',
-                           severity, 'WIGOS GOFC WMDR2 deletion report',
-                           message)
-        self.broker.pub(publish_report_topic, json.dumps(wme))
-
-        return
-
-    def _publish(self):
-        """
-        Publish metadata from `wigos_gofc.registrar:Registrar.metadata`
-        to backend
-
-        :returns: `None`
-        """
-
-        LOGGER.info(f'Saving to {BACKEND_TYPE} ({BACKEND_DEFS})')
-        self.backend.save_record(self.metadata)
-
-    def _get_link(self):
-        """
-        Generates a link object
-
-        :returns: `dict` of link object
-        """
-
-        link = {
-            'rel': 'related',
-            'type': 'application/geo+json',
-            'title': 'WMDR2 observing facility metadata record',
-            'href': self.record_url
-        }
-
-        if self.metadata is not None:
-            link['length'] = len(self.metadata)
-
-        return link
-
     def __repr__(self):
-        return '<Registrar>'
+        return '<WIGOSGOFCRegistrar>'
 
 
 @click.command()
@@ -403,7 +265,7 @@ def register(ctx, path, verbosity='NOTSET'):
     for w2p in wmdr2s_to_process:
         click.echo(f'Processing {w2p}')
 
-        r = Registrar()
+        r = WIGOSGOFCRegistrar()
 
         if isinstance(w2p, str) and w2p.startswith('http'):
             response = requests.get(w2p)

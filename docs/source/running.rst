@@ -58,6 +58,29 @@ To register metadata manually, login to the ``wmo-resource-catalogue-management`
    # restore from a metadata archive zipfile
    wmo-resource-catalogue wigos-gofc restore foo.zip
 
+Scheduled jobs
+--------------
+
+The following jobs run on schedule as part of wmo-resource-catalogue management:
+
+Hourly
+^^^^^^
+
+- WIS2 GDC schemas, codelists, and topics sync
+- WIGOS GOFC schemas, codelists, and topics sync
+
+Daily
+^^^^^
+
+- WIS2 GDC metadata archive zipfile generation
+- WIGOS GOFC metadata archive zipfile generation
+- WIS2 GDC metric analysis / generation
+- WIS2 GDC WCMP2 service metadata record publishing
+- WIGOS GOFC WCMP2 service metadata record publishing
+
+.. note::
+
+   Scheduled jobs are defined by the crontab in ``wmo-resource-catalogue-management/docker/wmo-resource-management.cron``
 
 Services
 --------

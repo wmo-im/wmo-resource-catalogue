@@ -35,7 +35,7 @@ from pywis_pubsub.wnm.publish import create_message, get_url_info
 
 from wmo_resource_catalogue.env import (
     API_URL, API_URL_DOCKER, BROKER_URL, WIS2_GDC_CENTRE_ID)
-from wmo_resource_catalogue.wis2_gdc.registrar import Registrar
+from wmo_resource_catalogue.wis2_gdc.registrar import WIS2GDCRegistrar
 from wmo_resource_catalogue.wme import generate_wme
 
 LOGGER = logging.getLogger(__name__)
@@ -121,7 +121,7 @@ def restore_metadata(archive_zipfile: str) -> None:
     :returns: `None`
     """
 
-    r = Registrar()
+    r = WIS2GDCRegistrar()
 
     with zipfile.ZipFile(archive_zipfile) as zf:
         for filename in zf.namelist():

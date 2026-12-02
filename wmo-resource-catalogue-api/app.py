@@ -25,6 +25,8 @@ from flask import Flask, Response, send_file
 from pygeoapi.flask_app import BLUEPRINT as pygeoapi_blueprint
 import requests
 
+from pygeoapi.self_ import Self
+
 app = Flask(__name__, static_url_path='/static')
 app.url_map.strict_slashes = False
 
@@ -102,3 +104,15 @@ def wis2_gdc_all_channels_latest():
     LIVE_CHANNELS = list(sorted(set(LIVE_CHANNELS)))
 
     return Response('\n'.join(LIVE_CHANNELS), mimetype='text/plain')
+
+
+@app.route('/_self/m/wigos-gofc')
+def wigos_gofc():
+    doc = Self('wigos-gofc').publish()
+    return Response(doc, mimetype='application/json')
+
+
+@app.route('/_self/m/wis2-gdc')
+def wis_gdc():
+    doc = Self('wis2-gdc').publish()
+    return Response(doc, mimetype='application/json')
