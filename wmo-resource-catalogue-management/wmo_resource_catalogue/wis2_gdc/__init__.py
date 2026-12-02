@@ -23,6 +23,7 @@ import click
 
 from wmo_resource_catalogue.wis2_gdc.registrar import (
    register, setup, teardown, unregister)
+from wmo_resource_catalogue.self_ import publish
 from wmo_resource_catalogue.wis2_gdc.metrics import metrics
 from wmo_resource_catalogue.wis2_gdc.archive import archive, restore
 from wmo_resource_catalogue.wis2_gdc.sync import sync
@@ -35,6 +36,15 @@ def wis2_gdc():
     pass
 
 
+@click.command()
+@click.pass_context
+def self_publish(ctx):
+    """Publish WCMP2 service metadata record"""
+
+    click.echo('Publishing WIS2 GDC metadata record')
+    publish('wis2-gdc')
+
+
 wis2_gdc.add_command(setup)
 wis2_gdc.add_command(teardown)
 wis2_gdc.add_command(unregister)
@@ -43,3 +53,4 @@ wis2_gdc.add_command(sync)
 wis2_gdc.add_command(archive)
 wis2_gdc.add_command(restore)
 wis2_gdc.add_command(metrics)
+wis2_gdc.add_command(self_publish)
