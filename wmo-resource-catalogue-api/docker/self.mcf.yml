@@ -1,0 +1,52 @@
+mcf:
+    version: 2.0
+
+metadata:
+    language: en
+    charset: utf8
+    dates:
+        creation: 2026-11-30
+    hierarchylevel: service
+
+spatial:
+    datatype: vector
+    geomtype: surface
+
+identification:
+    keywords:
+        wmo:
+            keywords:
+                - atmospheric-composition
+                - climate
+                - cryosphere
+                - hydrology
+                - ocean
+                - weather
+                - space-weather
+            vocabulary:
+                name: WMO Codes Registry
+                url: https://codes.wmo.int/wis/topic-hierarchy/earth-system-discipline
+    extents:
+        spatial:
+            - bbox: [-180,-90,180,90]
+              crs: 4326
+    rights: All rights reserved, subject to the WMO Unified Data Policy (Resolution 1, Cg-Ext(2021)). Data are classified as Core or Recommended under the WMO Unified Data Policy. Conditions of access, use, reproduction and redistribution depend on the applicable data category and associated licence.  Attribution to the original data provider is requested.
+    url: ${WMO_RESOURCE_CATALOGUE_METADATA_IDENTIFICATION_URL:-https://wmo-resource-catalogue.readthedocs.io}
+    status: onGoing
+
+contact:
+    host:
+        organization: ${WMO_RESOURCE_CATALOGUE_METADATA_PROVIDER_NAME:-Resource Catalogue provider name}
+        url: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_URL:-https://github.com/wmo-im/wmo-resource-catalogue}
+        individualname: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_NAME:-Firstname Lastname}
+        positionname: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_POSITION:-Position name}
+        phone: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_PHONE:-+xx-xxx-xxx-xxxx}
+        fax: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_FAX:-+xx-xxx-xxx-xxxx}
+        address: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_ADDRESS:-Mailing Addres}
+        city: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_CITY:-City}
+        administrativearea: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_STATEORPROVINCE:-Administrative Area}
+        postalcode: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_POSTALCODE:-Zip or Postal Code}
+        country: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_COUNTRY:-Country}
+        email: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_EMAIL:-you@example.org}
+        hoursofservice: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_HOURS:-Mo-Fr 08:00-17:00}
+        contactinstructions: ${WMO_RESOURCE_CATALOGUE_METADATA_CONTACT_INSTRUCTIONS:-During hours of service. Off on weekends}

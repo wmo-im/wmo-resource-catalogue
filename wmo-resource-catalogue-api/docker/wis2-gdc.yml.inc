@@ -13,6 +13,11 @@
         crs:
             - CRS84
         links:
+            - type: application/json
+              rel: http://www.opengis.net/def/rel/ogc/1.0/ogc-catalog
+              title: Catalogue server
+              href: ${WMO_RESOURCE_CATALOGUE_API_URL:-http://localhost}/collections/wis2-discovery-metadata/items
+              hreflang: en-US
             - type: application/zip
               rel: archives
               title: Metadata archive (generated daily)

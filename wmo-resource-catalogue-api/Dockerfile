@@ -34,16 +34,18 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 COPY ./app.py /pygeoapi/pygeoapi/app.py
+COPY ./self_.py /pygeoapi/pygeoapi/self_.py
 COPY ./pygeoapi_provider_elasticsearch_2025-03-30.py /pygeoapi/pygeoapi/provider/elasticsearch_.py
 COPY ./requirements.txt /app/docker/wmo-resource-catalogue-api/requirements.txt
 COPY ./docker/entrypoint.sh /app/docker/wmo-resource-catalogue-api/entrypoint.sh
+COPY ./docker/self.mcf.yml /app/docker/wmo-resource-catalogue-api/self.mcf.yml
 COPY ./docker/wmo-resource-catalogue-api.yml /pygeoapi/local.config.yml
 COPY ./docker/wis2-gdc.yml.inc /tmp/wis2-gdc.yml.inc
 COPY ./docker/wigos-gofc.yml.inc /tmp/wigos-gofc.yml.inc
 COPY ./templates/collections/items/index.html /pygeoapi/pygeoapi/templates/collections/items/index.html
 COPY ./templates/collections/items/item.html /pygeoapi/pygeoapi/templates/collections/items/item.html
 
-RUN /venv/bin/pip3 install -r /app/docker/wmo-resource-catalogue-api/requirements.txt && \
+RUN /venv/bin/pip3 install --no-cache-dir -r /app/docker/wmo-resource-catalogue-api/requirements.txt && \
     /venv/bin/pip3 install "gunicorn<24" && \
     /venv/bin/pip3 install "fsspec>=2026.6.0" && \
     /venv/bin/pywcmp bundle sync && \
