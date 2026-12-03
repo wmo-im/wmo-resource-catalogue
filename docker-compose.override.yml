@@ -30,3 +30,6 @@ services:
   wmo-resource-catalogue-grafana:
     ports:
       - 3000:3000
+  wcmp2-editor:
+    ports:
+      - 4173:4173
