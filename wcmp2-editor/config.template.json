@@ -1,0 +1,3 @@
+{
+    "validationApiBase": "${WMO_RESOURCE_CATALOGUE_API_URL}"
+}

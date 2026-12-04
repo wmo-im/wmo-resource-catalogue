@@ -185,6 +185,18 @@ services:
       - wmo-resource-catalogue-net
     <<: *logging
 
+  wcmp2-editor:
+    container_name: wcmp2-editor
+    image: ghcr.io/6a6d74/wcmp2-editor:1.0.2
+    env_file:
+      - wmo-resource-catalogue.env
+    restart: unless-stopped
+    volumes:
+      - ./wcmp2-editor/config.template.json:/app/config.template.json
+    networks:
+      - wmo-resource-catalogue-net
+    <<: *logging
+
 volumes:
   wmo-resource-catalogue-backend-data:
   wmo-resource-catalogue-management-data:

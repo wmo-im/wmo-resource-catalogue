@@ -198,6 +198,22 @@ Activity Log
 
 The Activity Log provides an audit trail/record of all transactions and reports and is available via ``/jobs``.
 
+WCMP2 editor
+------------
+
+wmo-resource-catalogue includes metadata management capability via `wcmp2-editor`_, a Web-based editor for creating, editing, and publishing discovery metadata records that conform to `WCMP2`_.  wcmp2-editor also performs WCMP2 validation, KPI quality assessment, as well as publishing WCMP2 records to GitHub.
+
+.. image:: /_static/wcmp2-editor.png
+   :width: 80%
+   :alt: WCMP2 editor
+
+wcmp2-editor is available at ``http://localhost:4173``, and is advertised as a link from the ``/collections/wis2-discovery-metadata`` endpoint.
+
+.. note::
+
+   wcmp2-editor does not directly publish to wmo-resource-catalogue or WIS2.  Created WCMP2 records should be published to WIS2 using the publication mechanisms described in the WIS2 Manual and Guide.
+
+
 Metrics
 -------
 
@@ -221,3 +237,5 @@ In addition to OGC API interfaces, wmo-resource-catalogue also provides the foll
 .. _`pywcmp`: https://github.com/World-Meteorological-Organization/pywcmp
 .. _`pywmdr`: https://github.com/wmo-im/pywmdr
 .. _`OpenMetrics`: https://openmetrics.io
+.. _`WCMP2`: https://wmo-im.github.io/wcmp2/standard/wcmp2-STABLE.html
+.. _`wcmp2-editor`: https://github.com/6a6d74/wcmp2-editor
