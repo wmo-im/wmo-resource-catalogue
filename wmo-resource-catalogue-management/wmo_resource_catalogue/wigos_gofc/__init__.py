@@ -21,6 +21,7 @@
 
 import click
 
+from wmo_resource_catalogue.self_ import publish
 from wmo_resource_catalogue.wigos_gofc.registrar import (
    register, setup, teardown, unregister)
 from wmo_resource_catalogue.wigos_gofc.archive import archive, restore
@@ -33,9 +34,19 @@ def wigos_gofc():
     pass
 
 
+@click.command()
+@click.pass_context
+def self_publish(ctx):
+    """Publish WCMP2 service metadata record"""
+
+    click.echo('Publishing WIGOS GOFC service metadata record')
+    publish('wigos-gofc')
+
+
 wigos_gofc.add_command(setup)
 wigos_gofc.add_command(teardown)
 wigos_gofc.add_command(unregister)
 wigos_gofc.add_command(register)
 wigos_gofc.add_command(archive)
 wigos_gofc.add_command(restore)
+wigos_gofc.add_command(self_publish)

@@ -1,3 +1,4 @@
-pywcmp>=0.14.0
+pygeometa>=0.22.0
+pywcmp
 pywmdr
 requests
