@@ -75,7 +75,7 @@ class Self:
         }
         self.mcf['distribution'] = {
             'canonical': {
-                'url': f'{API_URL}/collections/{self.api_collection}',
+                'url': f'{API_URL}/collections/{self.api_collection}/items',
                 'type': 'application/json',
                 'rel': 'search',
                 'function': 'search',
