@@ -22,6 +22,7 @@ services:
     ports:
       - "80:80"
       - "443:443"
+      - "4173:4173"
       - "8883:8883"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -66,6 +67,16 @@ services:
       - traefik.http.routers.catalogue-grafana.tls=true
       - traefik.http.routers.catalogue-grafana.tls.certresolver=le
       - traefik.http.services.catalogue-grafana.loadbalancer.server.port=3000
+
+  wcmp2-editor:
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=wmo-resource-catalogue-net
+      - traefik.http.routers.wcmp2-editor.rule=Host(`wcmp2-editor.HOSTNAME`)
+      - traefik.http.routers.wcmp2-editor.entrypoints=websecure
+      - traefik.http.routers.wcmp2-editor.tls=true
+      - traefik.http.routers.wcmp2-editor.tls.certresolver=le
+      - traefik.http.services.wcmp2-editor.loadbalancer.server.port=4173
 
 volumes:
   wmo-resource-catalogue-traefik-letsencrypt:
