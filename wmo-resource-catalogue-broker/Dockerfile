@@ -26,7 +26,8 @@ COPY ./docker/mosquitto-ssl.inc /mosquitto/config/mosquitto-ssl.inc
 COPY ./docker/acl.conf /mosquitto/config/acl.conf
 COPY ./docker/entrypoint.sh /docker-entrypoint.sh
 
-RUN apk upgrade --no-cache && \
+RUN apk update && \
+    apk upgrade --no-cache && \
     chmod +x /docker-entrypoint.sh && \
     chgrp -R 0 /mosquitto && \
     chmod -R g=u /mosquitto
