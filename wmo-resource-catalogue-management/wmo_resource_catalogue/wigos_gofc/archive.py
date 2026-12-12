@@ -35,7 +35,7 @@ from pywis_pubsub.wnm.publish import create_message, get_url_info
 
 from wmo_resource_catalogue.env import (
     API_URL, API_URL_DOCKER, BROKER_URL, WIGOS_GOFC_CENTRE_ID)
-from wmo_resource_catalogue.wigos_gofc.registrar import Registrar
+from wmo_resource_catalogue.wigos_gofc.registrar import WIGOSGOFCRegistrar
 from wmo_resource_catalogue.wme import generate_wme
 
 LOGGER = logging.getLogger(__name__)
@@ -67,6 +67,7 @@ def archive_metadata(archive_zipfile: str) -> None:
 
     end = False
     gdc_items_url = f'{API_URL_DOCKER}/collections/wigos-observing-facility-metadata/items'  # noqa
+    metadata_id = f'urn:wmo:md:{WIGOS_GOFC_CENTRE_ID}:wigos-gofc'
     response = None
 
     with zipfile.ZipFile(archive_zipfile, 'w') as zf:
@@ -100,6 +101,7 @@ def archive_metadata(archive_zipfile: str) -> None:
 
     message = create_message(
         topic=metadata_archive_zipfile_topic,
+        metadata_id=metadata_id,
         content_type='application/zip',
         url_info=url_info,
         identifier=str(uuid.uuid4())
@@ -121,7 +123,7 @@ def restore_metadata(archive_zipfile: str) -> None:
     :returns: `None`
     """
 
-    r = Registrar()
+    r = WIGOSGOFCRegistrar()
 
     with zipfile.ZipFile(archive_zipfile) as zf:
         for filename in zf.namelist():

@@ -25,7 +25,7 @@ import urllib.request
 
 import unicodecsv as csv
 from wmo_resource_catalogue.wis2_gdc.harvester.base import BaseHarvester
-from wmo_resource_catalogue.wis2_gdc.registrar import Registrar
+from wmo_resource_catalogue.wis2_gdc.registrar import WIS2GDCRegistrar
 
 LOGGER = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ class Wis2boxHarvester(BaseHarvester):
     def sync(self) -> None:
         LOGGER.debug(f'Fetching: {WIS2BOX_URLS}')
 
-        r = Registrar()
+        r = WIS2GDCRegistrar()
 
         with urllib.request.urlopen(WIS2BOX_URLS) as fh:
             metadata = csv.reader(fh)

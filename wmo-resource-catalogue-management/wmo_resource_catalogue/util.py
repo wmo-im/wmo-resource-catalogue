@@ -20,6 +20,9 @@
 ###############################################################################
 
 import importlib
+import logging
+
+LOGGER = logging.getLogger(__name__)
 
 
 def get_package_version() -> str:
@@ -30,3 +33,22 @@ def get_package_version() -> str:
     """
 
     return importlib.metadata.version('wmo-resource-catalogue')
+
+
+def validate_centre_id(topic: str, record_id: str) -> bool:
+    """
+    Helper function to validate centre id across topic and
+    record identifier
+
+    :param topic: topic
+    :param record_id: record identifier
+
+    :returns: `bool` of whether centre id's match between
+              topic and record identifier
+    """
+
+    LOGGER.info('Comparing centre-id of topic and metadata record')
+    topic_centre_id = topic.split('/')[3]
+    record_centre_id = record_id.split(':')[3]
+
+    return topic_centre_id == record_centre_id
