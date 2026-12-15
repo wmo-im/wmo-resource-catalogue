@@ -15,7 +15,7 @@
         links:
             - type: application/json
               rel: http://www.opengis.net/def/rel/ogc/1.0/ogc-catalog
-              title: Catalogue server
+              title: Catalogue service
               href: ${WMO_RESOURCE_CATALOGUE_API_URL:-http://localhost}/collections/wigos-observing-facility-metadata/items
               hreflang: en-US
             - type: application/zip
