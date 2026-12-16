@@ -34,7 +34,7 @@ from pywis_pubsub.mqtt import MQTTPubSubClient
 from pywis_pubsub.wnm.publish import create_message, get_url_info
 
 from wmo_resource_catalogue.env import (
-    API_URL, API_URL_DOCKER, BROKER_URL, WIS2_GDC_CENTRE_ID)
+    API_URL, API_URL_DOCKER, BROKER_URL, WIS2_GDC_CENTRE_ID, WIS2_GDC_ENABLED)
 from wmo_resource_catalogue.wis2_gdc.registrar import WIS2GDCRegistrar
 from wmo_resource_catalogue.wme import generate_wme
 
@@ -157,6 +157,10 @@ def restore_metadata(archive_zipfile: str) -> None:
 def archive(ctx, archive_zipfile, verbosity='NOTSET'):
     """Archive discovery metadata records"""
 
+    if not WIS2_GDC_ENABLED:
+        click.echo('WIS2 GDC not enabled')
+        ctx.exit(1)
+
     click.echo(f'Archiving metadata from WIS2 GDC {API_URL} to {archive_zipfile}')  # noqa
     archive_metadata(archive_zipfile)
 
@@ -167,6 +171,10 @@ def archive(ctx, archive_zipfile, verbosity='NOTSET'):
 @cli_options.OPTION_VERBOSITY
 def restore(ctx, archive_zipfile, verbosity='NOTSET'):
     """Restore discovery metadata records from an archive zipfile"""
+
+    if not WIS2_GDC_ENABLED:
+        click.echo('WIS2 GDC not enabled')
+        ctx.exit(1)
 
     click.echo(f'Restoring metadata {archive_zipfile} to WIS2 GDC {API_URL}')
     restore_metadata(archive_zipfile)

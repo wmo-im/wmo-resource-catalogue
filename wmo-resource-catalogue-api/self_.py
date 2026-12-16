@@ -73,6 +73,19 @@ class Self:
         self.mcf['identification']['keywords']['default'] = {
             'keywords': record['keywords']
         }
+
+        phone = self.mcf['contact']['host']['phone']
+        if isinstance(phone, int):
+            self.mcf['contact']['host']['phone'] = f'+{phone}'
+
+        fax = self.mcf['contact']['host']['fax']
+        if isinstance(fax, int):
+            self.mcf['contact']['host']['fax'] = f'+{fax}'
+
+        postalcode = self.mcf['contact']['host']['postalcode']
+        if isinstance(postalcode, int):
+            self.mcf['contact']['host']['postalcode'] = f'{postalcode}'
+
         self.mcf['distribution'] = {
             'canonical': {
                 'url': f'{API_URL}/collections/{self.api_collection}/items',

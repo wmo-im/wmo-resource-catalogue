@@ -34,7 +34,8 @@ from pywis_pubsub.mqtt import MQTTPubSubClient
 from pywis_pubsub.wnm.publish import create_message, get_url_info
 
 from wmo_resource_catalogue.env import (
-    API_URL, API_URL_DOCKER, BROKER_URL, WIGOS_GOFC_CENTRE_ID)
+    API_URL, API_URL_DOCKER, BROKER_URL, WIGOS_GOFC_CENTRE_ID,
+    WIGOS_GOFC_ENABLED)
 from wmo_resource_catalogue.wigos_gofc.registrar import WIGOSGOFCRegistrar
 from wmo_resource_catalogue.wme import generate_wme
 
@@ -157,6 +158,10 @@ def restore_metadata(archive_zipfile: str) -> None:
 def archive(ctx, archive_zipfile, verbosity='NOTSET'):
     """Archive observing facility metadata records"""
 
+    if not WIGOS_GOFC_ENABLED:
+        click.echo('WIGOS GOFC not enabled')
+        ctx.exit(1)
+
     click.echo(f'Archiving metadata from WIGOS GOFC {API_URL} to {archive_zipfile}')  # noqa
     archive_metadata(archive_zipfile)
 
@@ -167,6 +172,10 @@ def archive(ctx, archive_zipfile, verbosity='NOTSET'):
 @cli_options.OPTION_VERBOSITY
 def restore(ctx, archive_zipfile, verbosity='NOTSET'):
     """Restore observing facility metadata records from an archive zipfile"""
+
+    if not WIGOS_GOFC_ENABLED:
+        click.echo('WIGOS GOFC not enabled')
+        ctx.exit(1)
 
     click.echo(f'Restoring metadata {archive_zipfile} to WIGOS GOFC {API_URL}')
     restore_metadata(archive_zipfile)

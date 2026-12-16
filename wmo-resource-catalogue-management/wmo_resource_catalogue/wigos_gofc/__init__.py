@@ -21,6 +21,7 @@
 
 import click
 
+from wmo_resource_catalogue.env import WIGOS_GOFC_ENABLED
 from wmo_resource_catalogue.self_ import publish
 from wmo_resource_catalogue.wigos_gofc.registrar import (
    register, setup, teardown, unregister)
@@ -38,6 +39,10 @@ def wigos_gofc():
 @click.pass_context
 def self_publish(ctx):
     """Publish WCMP2 service metadata record"""
+
+    if not WIGOS_GOFC_ENABLED:
+        click.echo('WIGOS GOFC not enabled')
+        ctx.exit(1)
 
     click.echo('Publishing WIGOS GOFC service metadata record')
     publish('wigos-gofc')
