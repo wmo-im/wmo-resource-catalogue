@@ -73,8 +73,8 @@ class BaseRegistrar:
             'global-discovery-catalogue',
             'global-observing-facility-catalogue'))
 
-        is_catalogue_record = wnm['properties']['metadata_id'].endswith((
-            'wis2-gdc', 'wigos-gofc'))
+        is_catalogue_record = wnm['properties'].get(
+            'metadata_id', '').endswith(('wis2-gdc', 'wigos-gofc'))
 
         if is_catalogue and is_catalogue_record:
             is_self_catalogue_record = (centre_id == self.catalogue_centre_id)
@@ -153,8 +153,19 @@ class BaseRegistrar:
         metadata_id = wnm['properties'].get('metadata_id')
 
         if metadata_id is None:
-            message['description'] = 'No metadata id specified'
+            message = {
+                'description': 'No metadata id specified in WMN'
+            }
             severity = 'ERROR'
+
+            wme = generate_wme(self.catalogue_centre_id, self.centre_id,
+                               self.wme_type_ets, 'ERROR', 'No metadata id',
+                               message, [self._get_link()])
+
+            self.broker.pub(publish_report_topic, json.dumps(wme))
+            self.activity_log.publish(wme)
+
+            return
 
         if not validate_centre_id(topic, metadata_id):
             LOGGER.warning('Topic mismatch')
@@ -190,6 +201,7 @@ class BaseRegistrar:
                            'item.download', severity,
                            f'{self.mode} deletion report', message)
         self.broker.pub(publish_report_topic, json.dumps(wme))
+        self.activity_log.publish(wme)
 
         return
 
