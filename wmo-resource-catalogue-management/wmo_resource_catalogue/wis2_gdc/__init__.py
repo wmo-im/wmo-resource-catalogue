@@ -21,6 +21,7 @@
 
 import click
 
+from wmo_resource_catalogue.env import WIS2_GDC_ENABLED
 from wmo_resource_catalogue.wis2_gdc.registrar import (
    register, setup, teardown, unregister)
 from wmo_resource_catalogue.self_ import publish
@@ -40,6 +41,10 @@ def wis2_gdc():
 @click.pass_context
 def self_publish(ctx):
     """Publish WCMP2 service metadata record"""
+
+    if not WIS2_GDC_ENABLED:
+        click.echo('WIS2 GDC not enabled')
+        ctx.exit(1)
 
     click.echo('Publishing WIS2 GDC metadata record')
     publish('wis2-gdc')

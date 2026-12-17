@@ -59,7 +59,7 @@ def publish(mode: str) -> None:
     metadata_id = f'urn:wmo:md:{centre_id}:{mode}'
     topic = f'origin/a/wis2/{centre_id}/metadata'
 
-    url = f'{API_URL_DOCKER}/_self/m/{mode}'
+    url = f'{API_URL_DOCKER}/_self/m/{mode}.json'
 
     LOGGER.info(f"URL: {url}")
 
