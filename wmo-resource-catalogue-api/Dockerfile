@@ -44,6 +44,7 @@ COPY ./docker/wis2-gdc.yml.inc /tmp/wis2-gdc.yml.inc
 COPY ./docker/wigos-gofc.yml.inc /tmp/wigos-gofc.yml.inc
 COPY ./templates/collections/items/index.html /pygeoapi/pygeoapi/templates/collections/items/index.html
 COPY ./templates/collections/items/item.html /pygeoapi/pygeoapi/templates/collections/items/item.html
+COPY ./templates/jobs/job.html /pygeoapi/pygeoapi/templates/jobs/job.html
 
 RUN /venv/bin/pip3 install --no-cache-dir -r /app/docker/wmo-resource-catalogue-api/requirements.txt && \
     /venv/bin/pip3 install "gunicorn<24" && \
