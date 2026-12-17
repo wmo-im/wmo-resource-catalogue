@@ -27,6 +27,9 @@ echo "START /entrypoint.sh"
 echo "Caching WTH, WNM and WME schemas and codelists bundle"
 /venv/bin/pywis-pubsub bundle sync
 
+echo "Preparing pywis-pubsub subscription"
+cat /app/docker/pywis-pubsub.yml.in > /app/docker/pywis-pubsub.yml
+
 if [[ "${WMO_RESOURCE_CATALOGUE_WIS2_GDC_ENABLED}" == "true" ]]; then
     echo "WIS2 GDC enabled"
     echo "Caching WCMP schemas"
