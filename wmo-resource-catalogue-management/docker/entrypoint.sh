@@ -27,10 +27,15 @@ echo "START /entrypoint.sh"
 echo "Caching WTH, WNM and WME schemas and codelists bundle"
 /venv/bin/pywis-pubsub bundle sync
 
+echo "Preparing pywis-pubsub subscription"
+cat /app/docker/pywis-pubsub.yml.in > /app/docker/pywis-pubsub.yml
+
 if [[ "${WMO_RESOURCE_CATALOGUE_WIS2_GDC_ENABLED}" == "true" ]]; then
     echo "WIS2 GDC enabled"
     echo "Caching WCMP schemas"
     /venv/bin/pywcmp bundle sync
+    echo "Adding WIS2 discovery metadata topic subscription to pywis-pubsub configuration"
+    cat /app/docker/pywis-pubsub-subscribe-wis2-gdc.yml.inc >> /app/docker/pywis-pubsub.yml
     echo "Setting up WIS2 GDC discovery metadata backend"
     /venv/bin/wmo-resource-catalogue wis2-gdc setup -y
 fi
@@ -39,6 +44,8 @@ if [[ "${WMO_RESOURCE_CATALOGUE_WIGOS_GOFC_ENABLED}" == "true" ]]; then
     echo "WIGOS GOFC enabled"
     echo "Caching WMDR schemas"
     /venv/bin/pywmdr bundle sync
+    echo "Adding WIGOS observing facility metadata topic subscription to pywis-pubsub configuration"
+    cat /app/docker/pywis-pubsub-subscribe-wigos-gofc.yml.inc >> /app/docker/pywis-pubsub.yml
     echo "Setting up WIGOS GOFC observing facility metadata backend"
     /venv/bin/wmo-resource-catalogue wigos-gofc setup -y
 fi
