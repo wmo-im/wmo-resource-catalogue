@@ -93,8 +93,9 @@ class WIS2GDCRegistrar(BaseRegistrar):
         if topic is None:
             LOGGER.warning('No incoming topic defined')
         else:
-            if (validate_centre_id(topic, self.metadata['id']) and
-                    not EXPERIMENTAL):
+            if EXPERIMENTAL:
+                LOGGER.debug('Experimental mode; skipping centre-id check')
+            elif validate_centre_id(str(topic), self.metadata['id']):
                 LOGGER.debug('Topic and centre-id topics match')
             else:
                 LOGGER.warning('Topic mismatch')

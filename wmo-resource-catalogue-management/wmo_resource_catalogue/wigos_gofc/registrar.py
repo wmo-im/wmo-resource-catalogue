@@ -39,6 +39,7 @@ from wmo_resource_catalogue.env import (BACKEND_TYPE, BACKEND_CONNECTION,
                                         WIGOS_GOFC_CENTRE_ID)
 
 from wmo_resource_catalogue.registrar import BaseRegistrar
+from wmo_resource_catalogue.util import validate_centre_id
 from wmo_resource_catalogue.wme import generate_wme
 
 LOGGER = logging.getLogger(__name__)
@@ -98,8 +99,9 @@ class WIGOSGOFCRegistrar(BaseRegistrar):
         if topic is None:
             LOGGER.warning('No incoming topic defined')
         else:
-            if (not self.validate_centre_id(topic, self.metadata['id']) and
-                    not EXPERIMENTAL):
+            if EXPERIMENTAL:
+                LOGGER.debug('Experimental mode; skipping centre-id check')
+            elif validate_centre_id(str(topic), self.metadata['id']):
                 LOGGER.debug('Topic and centre-id topics match')
             else:
                 LOGGER.warning('Topic mismatch')
